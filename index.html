@@ -1,0 +1,769 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>第二段的失踪 THE MISSING PARAGRAPH</title>
+<link rel="preconnect" href="https://miaoda.feishu.cn">
+<link rel="stylesheet" href="https://miaoda.feishu.cn/fonts/css2?family=Noto+Serif+SC:wght@400;600;700;900&family=Noto+Sans+SC:wght@300;400;500;700&display=swap">
+<style>
+/* ============================================================
+   第二段的失踪 / THE MISSING PARAGRAPH
+   《喜鹊谋杀案》视觉语言：红 · 黑 · 纸白 / 高对比剪影 / 细发丝线 / 平滑漂移转场
+   ============================================================ */
+
+:root{
+  --red:#DE1B1F;
+  --red-deep:#B31418;
+  --ink:#0C0C0D;
+  --paper:#F1ECE2;
+  --paper-dim:#D9D2C4;
+  --white:#FAF7F1;
+  --grey:#8E887E;
+
+  --serif:"Noto Serif SC","Songti SC","SimSun","STSong",serif;
+  --sans:"Noto Sans SC","PingFang SC","Microsoft YaHei","Hiragino Sans GB",sans-serif;
+  --latin:"Didot","Bodoni MT","Playfair Display",Georgia,"Times New Roman",serif;
+}
+
+*{box-sizing:border-box}
+html,body{height:100%;margin:0;background:#000;overflow:hidden;
+  font-family:var(--sans);-webkit-font-smoothing:antialiased;}
+img{display:block}
+
+/* ---------- 舞台：1600×900 等比缩放到视口 ---------- */
+#viewport{position:fixed;inset:0;display:grid;place-items:center;background:#000}
+#stage{width:1600px;height:900px;position:relative;overflow:hidden;
+  transform-origin:center center;background:var(--ink)}
+
+.slide{position:absolute;inset:0;overflow:hidden;
+  opacity:0;pointer-events:none;
+  transform:translate3d(0,0,0) scale(1.012);
+  transition:opacity .85s cubic-bezier(.4,0,.2,1),
+             transform 1.15s cubic-bezier(.22,.61,.36,1);}
+.slide.is-left{transform:translate3d(-3.2%,0,0) scale(1.012)}
+.slide.is-right{transform:translate3d(3.2%,0,0) scale(1.012)}
+.slide.is-active{opacity:1;transform:translate3d(0,0,0) scale(1);pointer-events:auto}
+
+/* 入场元素：位移 + 淡入，逐级延迟 */
+.r{opacity:0;transform:translateY(16px);
+  transition:opacity .9s cubic-bezier(.33,0,.2,1),transform 1s cubic-bezier(.22,.61,.36,1)}
+.is-active .r{opacity:1;transform:none;transition-delay:calc(var(--d,0) * 1ms)}
+
+/* 细线从左侧生长 */
+.rule{transform:scaleX(0);transform-origin:left center;
+  transition:transform 1.1s cubic-bezier(.22,.61,.36,1)}
+.is-active .rule{transform:scaleX(1);transition-delay:calc(var(--d,0) * 1ms)}
+
+.bleed{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;
+  transform:scale(1.06);transition:transform 2.6s cubic-bezier(.2,.7,.3,1)}
+.is-active .bleed{transform:scale(1.005)}
+
+/* ---------- 通用排版 ---------- */
+.kicker{font-size:12px;letter-spacing:.42em;text-transform:uppercase;
+  color:var(--grey);font-weight:500}
+p{text-wrap:pretty}
+.num{font-family:var(--latin);font-variant-numeric:tabular-nums}
+
+.s-head{position:absolute;left:110px;top:86px;right:110px}
+.s-head .kicker{margin:0 0 26px}
+.s-head h2{margin:0;font-family:var(--serif);font-weight:600;
+  font-size:62px;line-height:1.14;letter-spacing:.06em}
+.s-head .hair{height:1px;background:currentColor;opacity:.22;margin-top:34px}
+
+.on-dark{color:var(--white)}
+.on-light{color:var(--ink)}
+.on-red{color:var(--ink)}
+
+/* ============================================================
+   01 封面
+   ============================================================ */
+.s1 .cover-copy{position:absolute;left:110px;top:150px;width:660px;z-index:3}
+.s1 .kicker{color:rgba(255,255,255,.72);margin:0 0 54px;letter-spacing:.36em}
+.s1 h1{margin:0;font-family:var(--serif);font-weight:700;color:#fff;
+  font-size:132px;line-height:1.02;letter-spacing:.2em;
+  text-shadow:0 2px 40px rgba(0,0,0,.18)}
+.s1 .en{margin:34px 0 0;font-family:var(--latin);font-size:20px;color:#fff;
+  letter-spacing:.62em;opacity:.9}
+.s1 .sub{margin:66px 0 0;width:430px;font-size:17px;line-height:2.1;
+  color:rgba(255,255,255,.88);letter-spacing:.06em;font-weight:300}
+.s1 .cover-foot{position:absolute;left:110px;bottom:92px;z-index:3;
+  font-size:12px;letter-spacing:.4em;color:rgba(255,255,255,.62)}
+.s1 .stamp{position:absolute;right:110px;bottom:92px;z-index:3;
+  font-family:var(--latin);font-size:13px;letter-spacing:.36em;color:rgba(255,255,255,.62)}
+
+/* ============================================================
+   02 目录
+   ============================================================ */
+.s2{background:var(--ink)}
+.s2 .toc{position:absolute;left:110px;top:96px;width:840px}
+.s2 .toc .kicker{color:var(--grey);margin:0 0 40px}
+.s2 .toc h2{margin:0 0 44px;font-family:var(--serif);color:var(--white);
+  font-size:44px;font-weight:600;letter-spacing:.3em}
+.toc-row{display:grid;grid-template-columns:86px 1fr auto;align-items:baseline;
+  padding:26px 0;border-top:1px solid rgba(250,247,241,.16)}
+.toc-row:last-child{border-bottom:1px solid rgba(250,247,241,.16)}
+.toc-row .rn{font-family:var(--latin);font-size:15px;color:var(--red);letter-spacing:.2em}
+.toc-row .tt{font-family:var(--serif);font-size:34px;color:var(--white);
+  letter-spacing:.14em;font-weight:400}
+.toc-row .tee{font-size:11px;letter-spacing:.3em;color:rgba(250,247,241,.38);
+  text-transform:uppercase;text-align:right;padding-left:24px}
+.s2 .disc{position:absolute;right:-180px;top:120px;width:620px;height:620px;
+  border-radius:50%;background:var(--red);opacity:.96}
+.s2 .disc-line{position:absolute;right:-180px;top:120px;width:620px;height:620px;
+  border-radius:50%;border:1px solid rgba(250,247,241,.28);transform:scale(1.14)}
+.s2 .vlabel{position:absolute;right:352px;bottom:120px;width:14px;
+  font-size:10px;letter-spacing:.5em;color:rgba(250,247,241,.3);
+  writing-mode:vertical-rl;line-height:1.9;text-transform:uppercase}
+
+/* ============================================================
+   03 案发 · 时间轴
+   ============================================================ */
+.s3{background:var(--paper);color:var(--ink)}
+.s3 .film{position:absolute;right:110px;top:92px;width:250px;height:141px;
+  background:var(--ink);display:grid;place-items:center}
+.s3 .film span{font-family:var(--latin);color:var(--paper);font-size:26px;letter-spacing:.1em}
+.s3 .film i{position:absolute;left:10px;bottom:8px;font-style:normal;font-size:10px;
+  letter-spacing:.24em;color:rgba(241,236,226,.5)}
+.s3 .film::after{content:"";position:absolute;left:12px;top:12px;width:6px;height:6px;
+  background:var(--red);border-radius:50%}
+
+.tl{position:absolute;left:110px;right:110px;top:390px}
+.tl .axis{height:1px;background:var(--ink);opacity:.9}
+.tl .grid{display:grid;grid-template-columns:repeat(4,1fr);gap:0}
+.tl .node{padding:0 40px 0 0;position:relative}
+.tl .node .dot{position:absolute;left:0;top:-5px;width:11px;height:11px;
+  border-radius:50%;background:var(--red)}
+.tl .node .dot.o{background:transparent;border:1px solid var(--ink);top:-4px}
+.tl .node .t{font-family:var(--latin);font-size:15px;letter-spacing:.16em;
+  margin:34px 0 14px;color:var(--red)}
+.tl .node .h{font-family:var(--serif);font-size:29px;letter-spacing:.05em;
+  margin:0 0 18px;line-height:1.45;font-weight:600}
+.tl .node .b{font-size:15.5px;line-height:2.05;color:#3A3833;font-weight:300;padding-right:16px}
+.s3 .note{position:absolute;left:110px;bottom:64px;width:900px;
+  font-size:12px;line-height:2;color:var(--grey);letter-spacing:.04em}
+.s3 .note b{color:var(--ink);font-weight:500}
+
+/* ============================================================
+   04 现场 · 被删掉的那一段
+   ============================================================ */
+.s4{background:var(--ink);color:var(--white)}
+.s4 .sheet{position:absolute;left:110px;top:252px;width:776px;height:520px;
+  background:var(--paper);padding:52px 58px;box-shadow:0 30px 80px rgba(0,0,0,.55)}
+.s4 .sheet .meta{display:flex;justify-content:space-between;
+  font-family:var(--latin);font-size:11px;letter-spacing:.28em;color:var(--grey);
+  border-bottom:1px solid rgba(12,12,13,.18);padding-bottom:16px;margin-bottom:34px}
+.s4 .para{position:relative;margin-bottom:26px}
+.s4 .para .pn{position:absolute;left:-34px;top:6px;font-family:var(--latin);
+  font-size:11px;color:var(--grey)}
+.s4 .para p{margin:0;font-family:var(--serif);font-size:21px;line-height:2.05;
+  letter-spacing:.02em;color:#181716}
+.s4 .para.gone p{color:rgba(24,23,22,.16)}
+.s4 .sheet-foot{position:absolute;left:58px;right:58px;bottom:40px;
+  display:flex;justify-content:space-between;font-family:var(--latin);
+  font-size:10px;letter-spacing:.26em;color:var(--grey);
+  border-top:1px solid rgba(12,12,13,.14);padding-top:14px}
+.s4 .redact{position:absolute;left:-10px;right:-10px;top:-8px;bottom:-8px;
+  background:var(--ink);display:flex;align-items:center;justify-content:flex-end;
+  padding-right:16px}
+.s4 .redact span{font-size:11px;letter-spacing:.32em;color:rgba(241,236,226,.72)}
+.s4 .annotation{position:absolute;right:110px;top:240px;width:500px}
+.s4 .annotation .ai{border-top:1px solid rgba(250,247,241,.2);padding:22px 0 26px}
+.s4 .annotation .ai .k{font-size:11px;letter-spacing:.34em;color:var(--red);margin-bottom:10px}
+.s4 .annotation .ai .v{font-size:17px;line-height:1.85;color:rgba(250,247,241,.82);
+  font-weight:300;letter-spacing:.03em}
+.s4 .annotation .ai.ghost .k{color:rgba(250,247,241,.34)}
+.s4 .annotation .ai.ghost .v{color:rgba(250,247,241,.3)}
+
+/* ============================================================
+   05 链路 · 五次减法
+   ============================================================ */
+.s5{background:var(--red);color:var(--ink)}
+.s5 .s-head h2{color:var(--ink)}
+.s5 .s-head .kicker{color:rgba(12,12,13,.55)}
+.s5 .s-head .hair{display:none}
+.chain{position:absolute;left:110px;right:110px;top:296px;
+  display:grid;grid-template-columns:repeat(5,1fr);gap:0;
+  border-top:1px solid rgba(12,12,13,.5)}
+.chain .st{padding:34px 26px 0 0;position:relative}
+.chain .st .idx{font-family:var(--latin);font-size:46px;line-height:1;
+  letter-spacing:.02em;display:block;margin-bottom:22px}
+.chain .st .nm{font-family:var(--serif);font-size:26px;letter-spacing:.18em;
+  display:block;margin-bottom:6px;font-weight:600}
+.chain .st .en{font-size:10px;letter-spacing:.3em;text-transform:uppercase;
+  color:rgba(12,12,13,.74);display:block;margin-bottom:20px}
+.chain .st .d{font-size:14.5px;line-height:1.95;color:rgba(12,12,13,.86);
+  font-weight:400;min-height:120px}
+.chain .st .loss{display:inline-block;margin-top:18px;font-size:11px;
+  letter-spacing:.2em;color:var(--paper);background:var(--ink);padding:6px 12px}
+.s5 .quote{position:absolute;left:0;right:0;bottom:0;background:var(--ink);
+  color:var(--paper);padding:42px 110px 62px;display:block}
+.s5 .quote b{display:block;font-family:var(--serif);font-size:33px;font-weight:600;
+  letter-spacing:.12em;margin-bottom:14px}
+.s5 .quote span{display:block;max-width:1060px;font-size:14.5px;line-height:1.95;
+  color:rgba(241,236,226,.6);font-weight:300;letter-spacing:.04em}
+
+/* ============================================================
+   06 归因
+   ============================================================ */
+.s6{background:var(--paper);color:var(--ink)}
+.s6 .cols{position:absolute;left:110px;right:110px;top:352px;
+  display:grid;grid-template-columns:repeat(3,1fr);gap:56px}
+.s6 .col .hd{display:flex;align-items:baseline;gap:14px;margin-bottom:22px}
+.s6 .col .hd .g{font-family:var(--latin);font-size:14px;color:var(--red);letter-spacing:.2em}
+.s6 .col .hd h3{margin:0;font-family:var(--serif);font-size:34px;font-weight:600;letter-spacing:.16em}
+.s6 .col .rule{height:1px;background:var(--ink);opacity:.85;margin-bottom:24px}
+.s6 .col p{margin:0;font-size:16px;line-height:2.05;color:#33312C;font-weight:300;letter-spacing:.02em}
+.s6 .col p em{font-style:normal;color:var(--ink);font-weight:500;
+  border-bottom:1px solid var(--red);padding-bottom:1px}
+.s6 .verdict{position:absolute;left:110px;right:110px;bottom:96px;
+  border-top:1px solid rgba(12,12,13,.2);padding-top:34px;
+  font-family:var(--serif);font-size:30px;letter-spacing:.1em;line-height:1.6}
+.s6 .verdict b{color:var(--red);font-weight:600}
+
+/* ============================================================
+   07 反转 · 数字的时差
+   ============================================================ */
+.s7{background:var(--ink);color:var(--paper)}
+.s7 .figures{position:absolute;left:110px;top:372px;width:520px}
+.s7 .fig{display:flex;align-items:flex-end;gap:18px;
+  padding:26px 0;border-top:1px solid rgba(241,236,226,.16)}
+.s7 .fig .v{font-family:var(--latin);font-size:76px;line-height:.9;
+  letter-spacing:-.01em;font-variant-numeric:tabular-nums}
+.s7 .fig .u{font-family:var(--serif);font-size:20px;padding-bottom:8px;letter-spacing:.1em}
+.s7 .fig .lb{margin-left:auto;text-align:right;font-size:12px;line-height:1.9;
+  color:rgba(241,236,226,.5);letter-spacing:.06em;padding-bottom:6px}
+.s7 .fig.red .v{color:var(--red)}
+
+.s7 .bars{position:absolute;right:110px;top:356px;width:700px}
+.s7 .bars .cap{display:flex;justify-content:space-between;font-size:11px;
+  letter-spacing:.28em;color:rgba(241,236,226,.42);margin-bottom:16px}
+.s7 .bar{margin-bottom:60px}
+.s7 .bar .track{height:70px;background:rgba(241,236,226,.09);position:relative;overflow:hidden}
+.s7 .bar .fill{position:absolute;left:0;top:0;bottom:0;background:var(--paper);
+  width:0;transition:width 1.4s cubic-bezier(.22,.61,.36,1) .45s}
+.is-active .bar .fill{width:var(--w)}
+.s7 .bar .fill.r{background:var(--red)}
+.s7 .bar .name{font-size:13px;color:rgba(241,236,226,.66);margin-top:12px;letter-spacing:.1em}
+.s7 .gap{position:static;width:100%;margin-top:8px;
+  font-size:13px;line-height:2;color:rgba(241,236,226,.55);letter-spacing:.04em;
+  border-top:1px solid rgba(241,236,226,.18);padding-top:22px}
+.s7 .gap b{color:var(--paper);font-weight:500}
+
+/* ============================================================
+   08 结案
+   ============================================================ */
+.s8{background:var(--paper);color:var(--ink)}
+.s8 .rules{position:absolute;left:110px;right:110px;top:330px;
+  display:grid;grid-template-columns:repeat(3,1fr);gap:52px}
+.s8 .role{border-top:2px solid var(--ink);padding-top:26px}
+.s8 .role .rn{font-family:var(--latin);font-size:40px;color:var(--red);
+  line-height:1;letter-spacing:.05em}
+.s8 .role h3{font-family:var(--serif);font-size:25px;font-weight:600;
+  letter-spacing:.12em;margin:20px 0 16px}
+.s8 .role p{margin:0;font-size:15px;line-height:2.05;color:#33312C;
+  font-weight:300;letter-spacing:.02em}
+.s8 .foot{position:absolute;left:110px;right:110px;bottom:90px;
+  font-family:var(--serif);font-size:26px;letter-spacing:.14em;
+  border-top:1px solid rgba(12,12,13,.2);padding-top:30px}
+.s8 .foot span{color:var(--red)}
+
+/* ============================================================
+   09 尾页
+   ============================================================ */
+.s9{background:var(--ink)}
+.s9 .veil{position:absolute;inset:0;background:
+  linear-gradient(100deg,rgba(12,12,13,.95) 0%,rgba(12,12,13,.74) 38%,
+                 rgba(12,12,13,.14) 72%,rgba(12,12,13,.30) 100%)}
+.s9 .veil::after{content:"";position:absolute;right:0;bottom:0;width:760px;height:360px;
+  background:radial-gradient(ellipse at 100% 100%,rgba(12,12,13,.88),rgba(12,12,13,0) 68%)}
+.s9 .closing{position:absolute;left:110px;top:236px;width:900px;z-index:2}
+.s9 .closing .q{font-family:var(--serif);color:var(--white);font-size:58px;
+  line-height:1.62;letter-spacing:.06em;font-weight:600;margin:0}
+.s9 .closing .q em{font-style:normal;color:var(--red)}
+.s9 .closing .src{margin:52px 0 0;font-size:13px;letter-spacing:.2em;
+  color:rgba(250,247,241,.5);font-weight:300}
+.s9 .end-mark{position:absolute;left:110px;bottom:96px;z-index:2;
+  display:flex;align-items:center;gap:22px}
+.s9 .end-mark .sq{width:10px;height:10px;background:var(--red)}
+.s9 .end-mark .tt{font-family:var(--serif);font-size:15px;letter-spacing:.34em;
+  color:rgba(250,247,241,.72)}
+.s9 .credits{position:absolute;right:110px;bottom:96px;z-index:2;text-align:right;
+  font-size:11px;line-height:2.4;letter-spacing:.26em;color:rgba(250,247,241,.42)}
+.s9 .page-no{position:absolute;right:110px;top:96px;z-index:2;
+  font-family:var(--latin);font-size:12px;letter-spacing:.4em;color:rgba(250,247,241,.34)}
+
+/* ============================================================
+   HUD（不参与打印）
+   ============================================================ */
+.hud{position:fixed;left:0;right:0;bottom:0;height:0;pointer-events:none;z-index:99;
+  font-family:var(--sans)}
+.hud .bar{position:fixed;left:0;bottom:0;height:2px;background:var(--red);
+  width:0;transition:width .7s cubic-bezier(.22,.61,.36,1)}
+.hud .count{position:fixed;left:34px;bottom:22px;font-size:11px;letter-spacing:.3em;
+  color:rgba(255,255,255,.5);font-variant-numeric:tabular-nums}
+.hud .count b{color:#fff;font-weight:500}
+.hud .nav{position:fixed;right:30px;bottom:18px;display:flex;gap:10px;pointer-events:auto}
+.hud .nav button{width:38px;height:38px;border:1px solid rgba(255,255,255,.24);
+  background:transparent;color:rgba(255,255,255,.7);border-radius:50%;cursor:pointer;
+  font-size:13px;transition:.35s;display:grid;place-items:center}
+.hud .nav button:hover{background:var(--red);border-color:var(--red);color:#fff}
+/* 浅色页面自动反色 */
+body[data-theme="light"] .hud .count{color:rgba(12,12,13,.4)}
+body[data-theme="light"] .hud .count b{color:var(--ink)}
+body[data-theme="light"] .hud .nav button{border-color:rgba(12,12,13,.2);color:rgba(12,12,13,.55)}
+body[data-theme="light"] .hud .nav button:hover{background:var(--red);border-color:var(--red);color:#fff}
+
+/* 静态模式（?static=1）：关闭入场动画，供截图 / 打印校对 */
+body.static .r,body.static .rule{opacity:1!important;transform:none!important;
+  transition:none!important}
+body.static .bleed{transform:none!important;transition:none!important}
+body.static .bar .fill{width:var(--w)!important;transition:none!important}
+
+/* ============================================================
+   打印 / PDF：每页一张 1600×900
+   ============================================================ */
+@media print{
+  @page{size:1600px 900px;margin:0}
+  html,body{overflow:visible;background:#fff}
+  #viewport{position:static;display:block;background:#fff}
+  #stage{width:1600px;height:auto;transform:none!important;overflow:visible}
+  .slide{position:relative;inset:auto;opacity:1!important;transform:none!important;
+    width:1600px;height:900px;page-break-after:always;break-after:page;
+    display:block;overflow:hidden}
+  .slide:last-child{page-break-after:auto;break-after:auto}
+  .r,.rule,.bleed{opacity:1!important;transform:none!important;transition:none!important}
+  .bar .fill{width:var(--w)!important}
+  .hud{display:none!important}
+}
+@media (prefers-reduced-motion:reduce){
+  .slide,.r,.rule,.bleed,.bar .fill{transition-duration:.01ms!important}
+}
+</style>
+</head>
+<body>
+
+<div id="viewport">
+  <div id="stage">
+
+    <!-- ===================== 01 封面 ===================== -->
+    <section class="slide s1" data-theme="red">
+      <img class="bleed" src="assets/cover.jpg" alt="红色背景与门内黑色剪影">
+      <div class="cover-copy">
+        <p class="kicker r" style="--d:120">案例解剖 · 新闻传播视角 · 第 4 次作业</p>
+        <h1 class="r" style="--d:260">第二段的<br>失踪</h1>
+        <p class="en r" style="--d:460">THE MISSING PARAGRAPH</p>
+        <p class="sub r" style="--d:600">一份检测报告的三段文字，<br>在七十二小时里被删掉了一段。<br>没有人说谎，字数却少了一半。</p>
+      </div>
+      <div class="cover-foot r" style="--d:800">卷宗 NO.04 ／ 2026.12 ／ 新媒体交互设计</div>
+    </section>
+
+    <!-- ===================== 02 目录 ===================== -->
+    <section class="slide s2" data-theme="dark">
+      <div class="disc"></div>
+      <div class="disc-line"></div>
+      <div class="toc">
+        <p class="kicker r" style="--d:80">CONTENTS ／ 卷宗目录</p>
+        <h2 class="r" style="--d:160">五 个 章 节</h2>
+        <div class="toc-list">
+          <div class="toc-row rule" style="--d:260">
+            <span class="rn">01</span>
+            <span class="tt">案发 · 七十二小时</span>
+            <span class="tee">The Incident</span>
+          </div>
+          <div class="toc-row rule" style="--d:360">
+            <span class="rn">02</span>
+            <span class="tt">现场 · 三段文字</span>
+            <span class="tee">The Scene</span>
+          </div>
+          <div class="toc-row rule" style="--d:460">
+            <span class="rn">03</span>
+            <span class="tt">链路 · 五次减法</span>
+            <span class="tee">The Chain</span>
+          </div>
+          <div class="toc-row rule" style="--d:560">
+            <span class="rn">04</span>
+            <span class="tt">反转 · 数字的时差</span>
+            <span class="tee">The Verdict</span>
+          </div>
+          <div class="toc-row rule" style="--d:660">
+            <span class="rn">05</span>
+            <span class="tt">结案 · 取证三条</span>
+            <span class="tee">The Close</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================== 03 案发 ===================== -->
+    <section class="slide s3" data-theme="light">
+      <div class="s-head">
+        <p class="kicker r" style="--d:60">Ⅰ ／ THE INCIDENT</p>
+        <h2 class="r" style="--d:140">案发：一碗面的七十二小时</h2>
+        <div class="hair rule" style="--d:240"></div>
+      </div>
+
+      <div class="film r" style="--d:320">
+        <span>27″</span>
+        <i>竖屏 · 无信源字幕</i>
+      </div>
+
+      <div class="tl">
+        <div class="axis rule" style="--d:340"></div>
+        <div class="grid">
+          <div class="node r" style="--d:400">
+            <span class="dot"></span>
+            <p class="t">T + 00 : 00</p>
+            <p class="h">一条无人署名的<br>检测截图</p>
+            <p class="b">某生活类账号发布 27 秒竖屏视频，画面为一份被放大的检测报告截图，配文只有八个字：知名方便面检出致癌物。</p>
+          </div>
+          <div class="node r" style="--d:500">
+            <span class="dot"></span>
+            <p class="t">T + 03 : 00</p>
+            <p class="h">同城热搜<br>第一位</p>
+            <p class="b">三个小时内，视频被 41 个账号转载，标题逐级缩短，报告原文的三段文字没有一段被完整保留。</p>
+          </div>
+          <div class="node r" style="--d:600">
+            <span class="dot"></span>
+            <p class="t">T + 26 : 00</p>
+            <p class="h">股价先于<br>事实到案</p>
+            <p class="b">品牌方发布声明并附完整报告，当天股价下跌 6.8%。评论区的高赞留言是：解释这么长，心虚。</p>
+          </div>
+          <div class="node r" style="--d:700">
+            <span class="dot o"></span>
+            <p class="t">T + 72 : 00</p>
+            <p class="h">通报合格，<br>热度已散</p>
+            <p class="b">监管部门通报：三个批次、十二项指标全部合格。该通报的阅读量，约为首发视频的百分之一。</p>
+          </div>
+        </div>
+      </div>
+
+      <p class="note r" style="--d:840"><b>说明：</b>本案例为教学用复合案例，机构、品牌与数据均为虚构；失真机制取自公开报道的多起食品安全信息误传事件。报告的数值与条款为便于说明作了简化。</p>
+    </section>
+
+    <!-- ===================== 04 现场 ===================== -->
+    <section class="slide s4" data-theme="dark">
+      <div class="s-head">
+        <p class="kicker r" style="--d:60" >Ⅱ ／ THE SCENE</p>
+        <h2 class="r" style="--d:140">现场：被删掉的那一段</h2>
+      </div>
+
+      <div class="sheet r" style="--d:280">
+        <div class="meta">
+          <span>检验报告 · 节选</span>
+          <span>NO. JC—0426 ／ 共三页</span>
+        </div>
+        <div class="para">
+          <span class="pn">01</span>
+          <p>经检验，送检 3 个批次样品，所检 12 项指标均符合现行国家标准要求。</p>
+        </div>
+        <div class="para gone">
+          <span class="pn">02</span>
+          <p>其中酸价检出值 2.1，高于企业内控线 1.8，低于国家限量 5.0；内控线为企业自愿加严，不属于强制标准。</p>
+          <div class="redact"><span>此处已删除</span></div>
+        </div>
+        <div class="para">
+          <span class="pn">03</span>
+          <p>检测依据 GB 5009.229，抽样方式为随机抽样，本报告仅对来样负责。</p>
+        </div>
+        <div class="sheet-foot">
+          <span>复核 · —</span><span>存档 · 第 1 页 / 共 3 页</span>
+        </div>
+      </div>
+
+      <div class="annotation">
+        <div class="ai r" style="--d:420">
+          <p class="k">第一段 · 结论</p>
+          <p class="v">"符合国家标准"——被完整保留，但它是唯一一段不含数字的话，因此也最容易被压缩成一个形容词。</p>
+        </div>
+        <div class="ai r" style="--d:540">
+          <p class="k">第二段 · 限定</p>
+          <p class="v">"高于内控线、低于国标线"——它区分了两个完全不同的"超"字。它在第一次转载时就被删掉了。</p>
+        </div>
+        <div class="ai ghost r" style="--d:660">
+          <p class="k">第三段 · 方法</p>
+          <p class="v">抽样、依据、责任范围——负责可信度的部分，通常活不过一个标题。</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================== 05 链路 ===================== -->
+    <section class="slide s5" data-theme="red">
+      <div class="s-head">
+        <p class="kicker r" style="--d:60" >Ⅲ ／ THE CHAIN</p>
+        <h2 class="r" style="--d:140">链路：五次转述，五次减法</h2>
+        <div class="hair rule" style="--d:240"></div>
+      </div>
+
+      <div class="chain">
+        <div class="st r" style="--d:300">
+          <span class="idx">01</span>
+          <span class="nm">脱水</span>
+          <span class="en">Condense</span>
+          <p class="d">首发把三页报告压成八秒画面，只留下"检出"与"致癌"两个词。<br>一段话变成两个词。</p>
+          <span class="loss">损失 · 条件</span>
+        </div>
+        <div class="st r" style="--d:400">
+          <span class="idx">02</span>
+          <span class="nm">转译</span>
+          <span class="en">Translate</span>
+          <p class="d">"检出值高于内控线"被转写成"超标"，再被转写成"致癌物超标"。<br>每转一次，口径松一格。</p>
+          <span class="loss">损失 · 口径</span>
+        </div>
+        <div class="st r" style="--d:500">
+          <span class="idx">03</span>
+          <span class="nm">提纯</span>
+          <span class="en">Distill</span>
+          <p class="d">平台标题上限十六字。"某品牌方便面检出致癌物"刚好十六字，限定语无处安放。</p>
+          <span class="loss">损失 · 主体</span>
+        </div>
+        <div class="st r" style="--d:600">
+          <span class="idx">04</span>
+          <span class="nm">放大</span>
+          <span class="en">Amplify</span>
+          <p class="d">负向标题的完播率高出 3.2 倍，系统判定"用户喜欢"，追加推荐三千万次。</p>
+          <span class="loss">损失 · 比例</span>
+        </div>
+        <div class="st r" style="--d:700">
+          <span class="idx">05</span>
+          <span class="nm">定型</span>
+          <span class="en">Settle</span>
+          <p class="d">评论区长出自己的脚本："资本害人"。此后任何更正，都只是这个脚本的注脚。</p>
+          <span class="loss">损失 · 可修正性</span>
+        </div>
+      </div>
+
+      <div class="quote r" style="--d:820">
+        <b>谣言不是加法，是减法。</b>
+        <span>它靠删掉限定语活着。每一条限定语被删除的位置，都是一次人为的编辑——哪怕删它的人并不觉得自己在编辑。</span>
+      </div>
+    </section>
+
+    <!-- ===================== 06 归因 ===================== -->
+    <section class="slide s6" data-theme="light">
+      <div class="s-head">
+        <p class="kicker r" style="--d:60" >Ⅳ ／ THE CAUSE</p>
+        <h2 class="r" style="--d:140">归因：没有凶手，只有工序</h2>
+        <div class="hair rule" style="--d:240"></div>
+      </div>
+
+      <div class="cols">
+        <div class="col">
+          <div class="hd r" style="--d:320"><span class="g">A</span><h3>速度</h3></div>
+          <div class="rule" style="--d:380"></div>
+          <p class="r" style="--d:440">抢发窗口以分钟计。核实的成本由首发者独自承担，而流量的收益由整条链共享。<br><br>于是<em>核实成了不经济的行为</em>，被系统性地推迟到"下一手"。</p>
+        </div>
+        <div class="col">
+          <div class="hd r" style="--d:400"><span class="g">B</span><h3>流量</h3></div>
+          <div class="rule" style="--d:460"></div>
+          <p class="r" style="--d:520">同一件事，去掉限定语的版本点击更高。数据会记住哪一种写法有效，然后<em>把它固化为模板</em>。<br><br>删掉第二段不是失误，而是一次被验证过的正确选择。</p>
+        </div>
+        <div class="col">
+          <div class="hd r" style="--d:480"><span class="g">C</span><h3>界面</h3></div>
+          <div class="rule" style="--d:540"></div>
+          <p class="r" style="--d:600">十六字的标题上限、去上下文的卡片流、只看前三秒的预览。<br><br>产品设计里没有一项恶意，它们只是<em>把"完整"挤出了版面</em>。</p>
+        </div>
+      </div>
+
+      <p class="verdict r" style="--d:740">把关人没有消失。他只是被拆成了<b>五个界面</b>，每个人都只按了自己那一个键。</p>
+    </section>
+
+    <!-- ===================== 07 反转 ===================== -->
+    <section class="slide s7" data-theme="dark">
+      <div class="s-head">
+        <p class="kicker r" style="--d:60" >Ⅴ ／ THE VERDICT</p>
+        <h2 class="r" style="--d:140">反转之后：真相的时差</h2>
+        <div class="hair rule" style="--d:240"></div>
+      </div>
+
+      <div class="figures">
+        <div class="fig r" style="--d:320">
+          <span class="v">1200</span><span class="u">万</span>
+          <span class="lb">首发视频<br>72 小时播放量</span>
+        </div>
+        <div class="fig red r" style="--d:420">
+          <span class="v">26</span><span class="u">万</span>
+          <span class="lb">官方通报<br>同期阅读量</span>
+        </div>
+        <div class="fig r" style="--d:520">
+          <span class="v">46</span><span class="u">倍</span>
+          <span class="lb">错与对的<br>传播落差</span>
+        </div>
+      </div>
+
+      <div class="bars">
+        <div class="cap"><span>传播量 ／ 线性比例</span><span>SOURCE · 教学汇编</span></div>
+        <div class="bar r" style="--d:620">
+          <div class="track"><div class="fill" style="--w:100%"></div></div>
+          <p class="name">"检出致癌物" · 首发与转载合计</p>
+        </div>
+        <div class="bar r" style="--d:720">
+          <div class="track"><div class="fill r" style="--w:2.2%"></div></div>
+          <p class="name">"检验合格" · 通报与媒体转述合计</p>
+        </div>
+        <div class="gap r" style="--d:820">首因效应让先到的版本成为默认；逆火效应让后到的更正被视为辩解。<b>更正不是纠错，而是抢一个已经结束的版面。</b></div>
+      </div>
+    </section>
+
+    <!-- ===================== 08 结案 ===================== -->
+    <section class="slide s8" data-theme="light">
+      <div class="s-head">
+        <p class="kicker r" style="--d:60" >Ⅵ ／ THE CLOSE</p>
+        <h2 class="r" style="--d:140">结案：给传播者的三条取证原则</h2>
+        <div class="hair rule" style="--d:240"></div>
+      </div>
+
+      <div class="rules">
+        <div class="role r" style="--d:320">
+          <span class="rn">Ⅰ</span>
+          <h3>回到第一手</h3>
+          <p>找到原始文本，而不是它的第 N 次转述。转发之前先问一句：这段话出自第几手？<br><br>一手文本通常啰嗦、含糊、有保留——这恰恰是它可信的证据。</p>
+        </div>
+        <div class="role r" style="--d:440">
+          <span class="rn">Ⅱ</span>
+          <h3>补回被删的那一段</h3>
+          <p>当"检出""超标""致癌"并排出现，先去找限定语。<br><br>限定的位置，就是失真的位置：超的什么标、谁的标、超了多少、相对什么而言。</p>
+        </div>
+        <div class="role r" style="--d:560">
+          <span class="rn">Ⅲ</span>
+          <h3>分清发生了什么与意味着什么</h3>
+          <p>检测值、限量值、风险评估是三件事，压成一句标题就只剩情绪。<br><br>事实与解释之间那道缝，正是专业传播者唯一还能站的地方。</p>
+        </div>
+      </div>
+
+      <p class="foot r" style="--d:700">在传播链上，每一个转发节点，都是一次<span>编辑</span>。</p>
+    </section>
+
+    <!-- ===================== 09 尾页 ===================== -->
+    <section class="slide s9" data-theme="dark">
+      <img class="bleed" src="assets/corridor.jpg" alt="红色地面与黑色门洞的长走廊">
+      <div class="veil"></div>
+      <p class="page-no r" style="--d:200">FIN ／ 09</p>
+      <div class="closing">
+        <p class="q r" style="--d:320">你上一次转发时，<br>看见的是全文，<br>还是<em>别人的第二段</em>？</p>
+        <p class="src r" style="--d:640">第二段的失踪 · THE MISSING PARAGRAPH ／ 新闻传播案例解剖</p>
+      </div>
+      <div class="end-mark r" style="--d:760">
+        <span class="sq"></span><span class="tt">结 案</span>
+      </div>
+      <div class="credits r" style="--d:760">
+        新媒体交互设计 · 第 4 次作业<br>
+        西北大学新闻传播学院 · 徐永舜<br>
+        2026.12
+      </div>
+    </section>
+
+  </div><!-- /#stage -->
+</div><!-- /#viewport -->
+
+<div class="hud">
+  <div class="bar" id="prog"></div>
+  <div class="count"><b id="cur">01</b> — 09</div>
+  <div class="nav">
+    <button id="prev" aria-label="上一页">←</button>
+    <button id="next" aria-label="下一页">→</button>
+  </div>
+</div>
+
+<script>
+(function(){
+  var slides = Array.prototype.slice.call(document.querySelectorAll('.slide'));
+  var stage  = document.getElementById('stage');
+  var prog   = document.getElementById('prog');
+  var cur    = document.getElementById('cur');
+  var total  = slides.length;
+  var idx    = 0;
+  var lock   = false;
+  var reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  if(/[?&]static/.test(location.search)) document.body.classList.add('static');
+
+  /* ---- 等比缩放舞台 ---- */
+  function fit(){
+    var pad = 0;                                  // 全屏铺满，允许轻微裁切
+    var s = Math.min(window.innerWidth / 1600, window.innerHeight / 900);
+    stage.style.transform = 'scale(' + s + ')';
+  }
+  window.addEventListener('resize', fit);
+  fit();
+
+  /* ---- 页码 ---- */
+  function pad(n){ return (n < 10 ? '0' : '') + n; }
+
+  function render(dir){
+    slides.forEach(function(s, i){
+      s.classList.remove('is-active', 'is-left', 'is-right');
+      if(i === idx){
+        s.classList.add('is-active');
+      }else{
+        s.classList.add(i < idx ? 'is-left' : 'is-right');
+      }
+    });
+    prog.style.width = ((idx + 1) / total * 100) + '%';
+    cur.textContent = pad(idx + 1);
+    document.body.dataset.theme = slides[idx].dataset.theme || 'dark';
+    var h = location.hash.replace('#', '');
+    if(h !== String(idx + 1)) history.replaceState(null, '', '#' + (idx + 1));
+  }
+
+  function go(n){
+    if(lock) return;
+    n = Math.max(0, Math.min(total - 1, n));
+    if(n === idx) return;
+    idx = n;
+    render();
+    document.body.classList.add('moved');
+    if(!reduced){
+      lock = true;
+      setTimeout(function(){ lock = false; }, 620);
+    }
+  }
+
+  /* ---- 键盘 ---- */
+  window.addEventListener('keydown', function(e){
+    if(['ArrowRight','ArrowDown',' ','PageDown','Enter'].indexOf(e.key) > -1){ e.preventDefault(); go(idx + 1); }
+    else if(['ArrowLeft','ArrowUp','PageUp','Backspace'].indexOf(e.key) > -1){ e.preventDefault(); go(idx - 1); }
+    else if(e.key === 'Home'){ go(0); }
+    else if(e.key === 'End'){ go(total - 1); }
+  });
+
+  /* ---- 滚轮（节流 + 方向锁定） ---- */
+  var wheelLock = false;
+  window.addEventListener('wheel', function(e){
+    if(wheelLock) return;
+    if(Math.abs(e.deltaY) < 8) return;
+    wheelLock = true;
+    go(e.deltaY > 0 ? idx + 1 : idx - 1);
+    setTimeout(function(){ wheelLock = false; }, 780);
+  }, {passive:true});
+
+  /* ---- 触控 ---- */
+  var tx = 0, ty = 0;
+  window.addEventListener('touchstart', function(e){
+    tx = e.touches[0].clientX; ty = e.touches[0].clientY;
+  }, {passive:true});
+  window.addEventListener('touchend', function(e){
+    var dx = e.changedTouches[0].clientX - tx;
+    var dy = e.changedTouches[0].clientY - ty;
+    if(Math.abs(dx) > 46 && Math.abs(dx) > Math.abs(dy)) go(dx < 0 ? idx + 1 : idx - 1);
+  }, {passive:true});
+
+  document.getElementById('next').addEventListener('click', function(){ go(idx + 1); });
+  document.getElementById('prev').addEventListener('click', function(){ go(idx - 1); });
+
+  /* ---- 深链：#3 直接打开第 3 页（也用于 PDF 截帧校验） ---- */
+  function fromHash(){
+    var n = parseInt(location.hash.replace('#',''), 10);
+    if(!isNaN(n) && n >= 1 && n <= total){ idx = n - 1; render(); }
+  }
+  window.addEventListener('hashchange', fromHash);
+
+  if(location.hash){ fromHash(); } else { render(1); }
+
+  /* ---- 打印前把所有页展开（供「打印为 PDF」使用） ---- */
+  window.addEventListener('beforeprint', function(){
+    slides.forEach(function(s){ s.classList.add('is-active'); });
+  });
+})();
+</script>
+</body>
+</html>
